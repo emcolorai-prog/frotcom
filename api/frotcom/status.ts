@@ -24,7 +24,7 @@ async function probeFeeds(firstVehicleId?: string) {
 
 /** Connection check for Settings: signs in to Frotcom and shows one raw vehicle so field mapping can be verified. */
 export default async function handler(req: Req, res: Res) {
-  if (!requireUser(req, res)) return
+  if (!(await requireUser(req, res))) return
   res.setHeader('cache-control', 'no-store')
   if (!frotcomConfigured()) return res.status(200).json({ configured: false, ok: false })
   const started = Date.now()

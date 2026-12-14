@@ -7,7 +7,7 @@ import { frotcomGet } from '../_lib/frotcom.js'
  * Used while wiring up new reports. Only GET requests are ever sent to Frotcom.
  */
 export default async function handler(req: Req, res: Res) {
-  const user = requireUser(req, res)
+  const user = await requireUser(req, res)
   if (!user) return
   if (user.role !== 'admin') return res.status(403).json({ error: 'Admins only' })
   const path = q(req, 'path') ?? ''

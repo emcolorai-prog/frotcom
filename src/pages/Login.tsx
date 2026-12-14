@@ -50,6 +50,7 @@ export function Login() {
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const byEmail = config.auth === 'supabase'
 
   async function submit(e: FormEvent) {
     e.preventDefault()
@@ -58,7 +59,7 @@ export function Login() {
     try {
       await signIn(username, password, remember)
     } catch (err: any) {
-      setError(err?.status === 401 ? 'Username or password is incorrect.' : err?.message ?? 'Could not sign in.')
+      setError(err?.status === 401 ? (byEmail ? 'Email or password is incorrect.' : 'Username or password is incorrect.') : err?.message ?? 'Could not sign in.')
     } finally {
       setBusy(false)
     }
@@ -77,8 +78,8 @@ export function Login() {
 
           <form onSubmit={submit} className="mt-8 space-y-4">
             <label className="block">
-              <span className="block text-[13px] font-semibold mb-1.5">Username</span>
-              <input className="field-input !h-11" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} required />
+              <span className="block text-[13px] font-semibold mb-1.5">{byEmail ? 'Email' : 'Username'}</span>
+              <input className="field-input !h-11" type={byEmail ? 'email' : 'text'} autoComplete={byEmail ? 'email' : 'username'} value={username} onChange={(e) => setUsername(e.target.value)} required />
             </label>
             <label className="block">
               <span className="block text-[13px] font-semibold mb-1.5">Password</span>
@@ -97,9 +98,15 @@ export function Login() {
             <Button type="submit" variant="primary" className="w-full !h-11 text-[15px]" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</Button>
           </form>
 
+          {byEmail && <p className="mt-5 text-[13px] text-muted">Forgot your password? Ask an administrator to set a new one.</p>}
+          {config.auth === 'closed' && (
+            <p className="mt-6 text-[12.5px] text-muted border-l-2 border-red pl-3">
+              No user accounts are set up yet. Connect Supabase in Vercel, then add people in Supabase under Authentication, Users.
+            </p>
+          )}
           {config.demoLogin && (
             <p className="mt-6 text-[12.5px] text-muted border-l-2 border-amber pl-3">
-              Demo mode: sign in with <b>demo</b> / <b>demo</b>. Add <code>APP_USERS</code> in Vercel to use real accounts.
+              Demo mode: sign in with <b>demo</b> / <b>demo</b>. Connect Supabase in Vercel to use real accounts.
             </p>
           )}
         </div>

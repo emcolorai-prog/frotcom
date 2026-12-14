@@ -158,7 +158,7 @@ function DailyReport({ ctx }: { ctx: ReportCtx }) {
       <Panel>
         <div className="flex flex-wrap items-center gap-3">
           <Badge tone={ready ? 'green' : 'amber'} dot>{ready ? 'Scheduled daily, 07:00 EAT' : 'Email not configured'}</Badge>
-          <span className="text-[13px] text-muted flex-1 min-w-[200px]">{ready ? 'Recipients: REPORT_TO' : 'Needs DATABASE_URL, RESEND_API_KEY and REPORT_TO'}</span>
+          <span className="text-[13px] text-muted flex-1 min-w-[200px]">{ready ? 'Recipients: REPORT_TO' : 'Needs a database (Supabase), RESEND_API_KEY and REPORT_TO'}</span>
           <Button icon={<Mail size={15} />} disabled={!ready || sending} onClick={sendNow}>{sending ? 'Sending…' : 'Send now'}</Button>
         </div>
       </Panel>

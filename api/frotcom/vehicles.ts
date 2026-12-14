@@ -4,7 +4,7 @@ import { fetchLivePositions, frotcomConfigured } from '../_lib/frotcom.js'
 import type { LiveFeed } from '../_lib/shared/types.js'
 
 export default async function handler(req: Req, res: Res) {
-  if (!requireUser(req, res)) return
+  if (!(await requireUser(req, res))) return
   res.setHeader('cache-control', 'no-store')
   const base = { fetchedAt: new Date().toISOString() }
   if (!frotcomConfigured()) {

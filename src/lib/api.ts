@@ -5,6 +5,8 @@ export interface AppConfig {
   database: boolean
   email: boolean
   demoLogin: boolean
+  /** Where accounts come from */
+  auth?: 'supabase' | 'users' | 'demo' | 'closed'
   companyName: string
 }
 
@@ -33,6 +35,6 @@ export async function fetchSession(): Promise<{ user: SessionUser | null; config
   } catch (e: any) {
     if (e instanceof ApiError && e.status === 401 && (e as any).data?.config) return { user: null, config: (e as any).data.config }
     // API unreachable (e.g. static preview): fall back to demo mode
-    return { user: null, config: { frotcom: false, database: false, email: false, demoLogin: true, companyName: '' } }
+    return { user: null, config: { frotcom: false, database: false, email: false, demoLogin: true, auth: 'demo', companyName: '' } }
   }
 }

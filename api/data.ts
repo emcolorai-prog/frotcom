@@ -8,7 +8,7 @@ import { dbConfigured, isCollection, loadAll, remove, upsert } from './_lib/db.j
  * DELETE /api/data?collection=x&id=y    -> delete
  */
 export default async function handler(req: Req, res: Res) {
-  const user = requireUser(req, res)
+  const user = await requireUser(req, res)
   if (!user) return
   res.setHeader('cache-control', 'no-store')
   if (!dbConfigured()) return res.status(200).json({ database: false })

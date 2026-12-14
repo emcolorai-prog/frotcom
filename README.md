@@ -35,16 +35,20 @@ npm run dev          # http://localhost:5173, sign in with demo / demo
 ## Deploy to Vercel
 
 1. Push this folder to a GitHub repo, then import it in Vercel. It is detected as Vite; `vercel.json` already sets the build and the cron.
-2. Under **Settings → Environment Variables**, add the variables listed below, then **Redeploy**.
-3. Open **Settings** in the app. The "Going live" checklist turns green as each piece connects.
+2. Connect Supabase: in the Vercel project open **Storage** (or **Integrations**), add **Supabase**, and connect it to this project. This sets `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` and `POSTGRES_URL` for you.
+3. Under **Settings → Environment Variables**, add the other variables listed below, then **Redeploy**.
+4. In Supabase, open **Authentication → Users → Add user**, enter your email and a password, and tick **Auto Confirm User**. People added in the Supabase dashboard are administrators. Everyone else can be added from **Settings → Users** in the app.
+5. Open **Settings** in the app. The "Going live" checklist turns green as each piece connects.
 
 | Variable | Needed for |
 |---|---|
-| `APP_USERS` | User accounts: `user:password:Full Name:admin;user2:pass:Name:ops`. While this is empty, `demo`/`demo` works. |
+| `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` | Sign-in accounts, managed in **Settings → Users**. Set by the Vercel Supabase integration, or copy them from Supabase **Project Settings → API**. The service role key stays on the server. |
+| `POSTGRES_URL` | Shared data in Supabase's database (Transaction pooler connection string). Set by the integration. The table is created automatically, with row level security on. |
+| `APP_USERS` | Only without Supabase: `user:password:Full Name:admin;user2:pass:Name:ops`. With no accounts and no Frotcom login, `demo`/`demo` works. |
 | `SESSION_SECRET` | A long random string that signs login cookies. **Required in production.** |
 | `FROTCOM_USERNAME`, `FROTCOM_PASSWORD` | Live GPS. Leave empty and the app simulates positions. |
 | `FROTCOM_API_URL` | Optional. Defaults to `https://v2api.frotcom.com`. |
-| `DATABASE_URL` | Shared data. In Vercel: **Storage → Create → Neon Postgres**, then connect it to the project. The table is created automatically. |
+| `DATABASE_URL` | Optional: any other Postgres (e.g. Neon) instead of Supabase's. Used before `POSTGRES_URL` when set. |
 | `RESEND_API_KEY`, `REPORT_TO`, `REPORT_FROM` | Emailing the daily report. |
 | `CRON_SECRET` | Lets Vercel Cron call the report endpoint. |
 | `COMPANY_NAME` | Name shown on the sign-in page and in emails. |
@@ -67,4 +71,5 @@ The browser never sees the Frotcom credentials: every call goes through `/api/fr
 - `src/`: React 19 + Vite + Tailwind 4. Leaflet for the map, Recharts for charts, Zustand for the store.
 - `api/`: Vercel serverless functions covering auth, the Frotcom proxy, data storage and the daily report.
 - `api/_lib/shared/`: the domain model, trip stages and report builder, shared by the browser and the server (imported as `@shared/*`).
-- **Data:** with `DATABASE_URL` set, all records are stored in Postgres (`fleet_records` table, JSON per record) and shared by every user. Without it, data lives in each browser's local storage, seeded with sample data.
+- **Accounts:** Supabase Auth, called only from the server. A signed session cookie keeps people signed in, and each session is re-checked with Supabase every 2 minutes, so a removed user loses access straight away. Supabase's free email service only sends to your own team, so forgotten passwords are reset by an administrator in **Settings → Users**.
+- **Data:** with `POSTGRES_URL` or `DATABASE_URL` set, all records are stored in Postgres (`fleet_records` table, JSON per record) and shared by every user. Without it, data lives in each browser's local storage, seeded with sample data.

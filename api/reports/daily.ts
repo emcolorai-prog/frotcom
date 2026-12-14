@@ -1,5 +1,5 @@
 import { q, type Req, type Res } from '../_lib/http.js'
-import { getUser, isCron } from '../_lib/auth.js'
+import { currentUser, isCron } from '../_lib/auth.js'
 import { dbConfigured, loadAll } from '../_lib/db.js'
 import { fetchLivePositions, frotcomConfigured } from '../_lib/frotcom.js'
 import { buildFleetReport, renderReportHtml } from '../_lib/shared/report.js'
@@ -14,7 +14,7 @@ import { COLLECTIONS, type Collections, type LivePosition } from '../_lib/shared
  */
 export default async function handler(req: Req, res: Res) {
   const cron = isCron(req)
-  if (!cron && !getUser(req)) return res.status(401).json({ error: 'Sign in to continue' })
+  if (!cron && !(await currentUser(req))) return res.status(401).json({ error: 'Sign in to continue' })
   res.setHeader('cache-control', 'no-store')
 
   const days = Math.min(Math.max(Number(q(req, 'days') ?? 1) || 1, 1), 31)
@@ -22,7 +22,7 @@ export default async function handler(req: Req, res: Res) {
 
   let data: Collections = Object.fromEntries(COLLECTIONS.map((c) => [c, []])) as unknown as Collections
   if (dbConfigured()) data = await loadAll()
-  else warnings.push('No database connected: trips, fuel and documents are not included. Set DATABASE_URL.')
+  else warnings.push('No database connected: trips, fuel and documents are not included. Connect Supabase (POSTGRES_URL) or set DATABASE_URL.')
   if (!data.settings.length) {
     data.settings = [{ id: 'company', name: process.env.COMPANY_NAME || 'Fleet', usdToTzs: 2500, usdToZmw: 27, tripTargetDays: 21 }]
   }

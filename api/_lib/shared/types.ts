@@ -210,6 +210,9 @@ export interface LiveFeed {
 }
 
 export interface SessionUser {
+  /** Supabase user id, when accounts come from Supabase */
+  id?: string
+  /** Sign-in name: the email address with Supabase, the username with APP_USERS */
   username: string
   name: string
   role: 'admin' | 'ops'

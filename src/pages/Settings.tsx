@@ -7,6 +7,7 @@ import { useStore, useCompany } from '../lib/store'
 import { api } from '../lib/api'
 import { useLiveStore } from '../lib/live'
 import { Badge, Button, Field, Input, PageHeader, Panel } from '../components/ui'
+import { ChangePasswordPanel, UsersPanel } from './settings/Users'
 
 interface FeedProbe { feed: string; ok: boolean; count?: number; error?: string }
 interface FrotcomStatus { configured: boolean; ok: boolean; ms?: number; vehicles?: number; withPosition?: number; sampleRaw?: unknown; sampleNormalized?: unknown; error?: string; feeds?: FeedProbe[] }
@@ -88,12 +89,13 @@ export default function SettingsPage() {
       <PageHeader title="Settings" />
 
       <div className="grid lg:grid-cols-2 gap-5">
+        {config.auth === 'supabase' && isAdmin && <UsersPanel />}
         <Panel title="Integrations" flush>
           <table className="dtable">
             <tbody>
-              <Integration done={!config.demoLogin} title="User accounts" off="Demo login" vars="APP_USERS, SESSION_SECRET" />
+              <Integration done={config.auth === 'supabase' || config.auth === 'users'} title="User accounts" off="Demo login" vars={config.auth === 'users' ? 'APP_USERS' : 'SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY'} />
               <Integration done={config.frotcom} title="Frotcom GPS" off="Simulated" vars="FROTCOM_USERNAME, FROTCOM_PASSWORD" />
-              <Integration done={mode === 'database'} title="Database" off="This browser" vars="DATABASE_URL" />
+              <Integration done={mode === 'database'} title="Database" off="This browser" vars="POSTGRES_URL (Supabase) or DATABASE_URL" />
               <Integration done={config.email} title="Daily report email" off="Off" vars="RESEND_API_KEY, REPORT_TO, CRON_SECRET" />
             </tbody>
           </table>
@@ -174,6 +176,7 @@ export default function SettingsPage() {
             </div>
           )}
         </Panel>
+        {config.auth === 'supabase' && <ChangePasswordPanel />}
       </div>
     </div>
   )

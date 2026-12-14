@@ -83,7 +83,7 @@ export const useStore = create<State>((set, get) => {
     status: 'booting',
     mode: 'local',
     user: null,
-    config: { frotcom: false, database: false, email: false, demoLogin: true, companyName: '' },
+    config: { frotcom: false, database: false, email: false, demoLogin: true, auth: 'demo', companyName: '' },
 
     async boot() {
       const { user, config } = await fetchSession()

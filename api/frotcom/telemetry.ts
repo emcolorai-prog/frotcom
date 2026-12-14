@@ -20,7 +20,7 @@ const DAY = 86_400_000
  *   ?kind=fuel&vehicle&from&to      tank level samples of one vehicle
  */
 export default async function handler(req: Req, res: Res) {
-  if (!requireUser(req, res)) return
+  if (!(await requireUser(req, res))) return
   res.setHeader('cache-control', 'no-store')
   const kind = q(req, 'kind') as TelemetryKind | undefined
   const now = new Date()
