@@ -21,7 +21,7 @@ async function authorize(): Promise<string> {
   const r = await fetch(`${BASE()}/v2/authorize`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', accept: 'application/json' },
-    body: JSON.stringify({ provider: 'thirdparty', username: process.env.FROTCOM_USERNAME, password: process.env.FROTCOM_PASSWORD }),
+    body: JSON.stringify({ provider: 'thirdparty', username: process.env.FROTCOM_USERNAME?.trim(), password: process.env.FROTCOM_PASSWORD?.trim() }),
   })
   const text = await r.text()
   if (!r.ok) throw new FrotcomError(`Frotcom refused the sign-in (HTTP ${r.status}). Check FROTCOM_USERNAME and FROTCOM_PASSWORD.`, r.status)
