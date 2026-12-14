@@ -6,7 +6,15 @@
 import postgres from 'postgres'
 import { COLLECTIONS, type CollectionName, type Collections } from './shared/types.js'
 
-const url = () => (process.env.DATABASE_URL || process.env.POSTGRES_URL || '').trim()
+/** DATABASE_URL or POSTGRES_URL, also when a Vercel storage connection added a prefix (e.g. STORAGE_DATABASE_URL). */
+const url = () => {
+  const direct = process.env.DATABASE_URL || process.env.POSTGRES_URL
+  if (direct?.trim()) return direct.trim()
+  const key = Object.keys(process.env)
+    .filter((k) => /(^|_)(DATABASE_URL|POSTGRES_URL)$/.test(k) && process.env[k]?.trim())
+    .sort((a, b) => Number(b.endsWith('DATABASE_URL')) - Number(a.endsWith('DATABASE_URL')))[0]
+  return key ? process.env[key]!.trim() : ''
+}
 export const dbConfigured = () => !!url()
 
 let client: ReturnType<typeof postgres> | null = null
